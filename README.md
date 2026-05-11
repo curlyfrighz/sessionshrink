@@ -59,6 +59,35 @@ sessionshrink: in.jsonl -> in.shrunk.jsonl
   chars: 18,432,109 -> 921,847 (95.0% saved)
 ```
 
+## Real-world results
+
+Savings vary dramatically by session profile — sessionshrink targets `tool_result` bloat, so sessions with heavy tool I/O (Read on large files, web fetches, codebase analysis) show the biggest wins:
+
+| Session profile | Size | Mode | Saved |
+|---|---|---|---|
+| **Heavy tool I/O** (1134 entries, 85 tool_results >2k tokens, codebase analysis) | 12.1 MB | stub | **43.6%** |
+| same session | 12.1 MB | drop | **89.8%** (12.1 MB → 1.2 MB) |
+| same session | 12.1 MB | drop + `--no-thinking` + `--keep-under-tokens 500` | **90.9%** |
+| **Coordination session** (1077 entries, mostly small tool calls + thinking) | 5.1 MB | stub | 1.5% |
+| same session | 5.1 MB | drop + `--no-thinking` + `--keep-under-tokens 500` | 29.8% |
+| **Conversation-dominated** (466 entries, light tool I/O) | 3.3 MB | drop | 4.2% |
+
+Use cases that get the most benefit:
+- Sessions where the brain read many large files (codebase analysis, refactoring)
+- Sessions with image attachments analyzed via the Read tool
+- Sessions doing extensive web research with many WebFetch calls
+- Long-running interactive sessions where context has grown stale
+
+If your session is mostly conversation + small file ops, you'll see modest savings — but the trade-off is fine because there's not much bloat to remove in the first place.
+
+## A note on chars vs tokens
+
+The output reports **char savings** (raw file size reduction). For text-heavy sessions, this maps closely to **token savings** (Claude tokenization is ~3.7 chars per token for English text — char savings ≈ token savings).
+
+**Caveat:** sessions with image content inside `tool_result` blocks (e.g., the brain used the Read tool on a PNG) store images as base64 in the `.jsonl`. Base64 inflates to ~1.3× the raw image size in chars, but the model tokenizes those images as **vision tokens** (typically ~1500 per image regardless of base64 length), not as `chars/4`. The char-savings number in that case **overstates** the actual token-context savings.
+
+A future release will report content-type-aware token savings (vision tokens for images, chars/3.7 for text). Tracking in [issue #2](https://github.com/curlyfrighz/sessionshrink/issues/2).
+
 ## Modes
 
 ### `stub` (default — chain-preserving)

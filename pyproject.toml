@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sessionshrink"
+version = "0.1.0"
+description = "Surgically strip tool_result bloat from Claude Code .jsonl sessions while preserving parentUuid chain integrity."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Ian Brent"},
+]
+keywords = ["claude", "claude-code", "anthropic", "context-management", "jsonl"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/curlyfrighz/sessionshrink"
+Issues = "https://github.com/curlyfrighz/sessionshrink/issues"
+
+[project.scripts]
+sessionshrink = "sessionshrink.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["sessionshrink*"]
